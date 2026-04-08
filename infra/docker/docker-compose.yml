@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: looklib
+      POSTGRES_USER: looklib
+      POSTGRES_PASSWORD: looklib
+    ports:
+      - "5432:5432"
+    volumes:
+      - looklib-postgres:/var/lib/postgresql/data
+
+  api:
+    build:
+      context: ../..
+      dockerfile: apps/api/Dockerfile
+    environment:
+      LOOKLIB_DATABASE_URL: postgresql+psycopg://looklib:looklib@db:5432/looklib
+      LOOKLIB_PROJECT_ROOT: /workspace
+      LOOKLIB_INPUT_DIR: /workspace/input
+      LOOKLIB_STORAGE_DIR: /workspace/storage
+      LOOKLIB_PLACEHOLDER_IMAGE: /workspace/tests/fixtures/images/catalog-placeholder.png
+    ports:
+      - "8000:8000"
+    volumes:
+      - ../../storage:/workspace/storage
+      - ../../input:/workspace/input
+      - ../../tests/fixtures:/workspace/tests/fixtures
+    depends_on:
+      - db
+
+  web:
+    build:
+      context: ../..
+      dockerfile: apps/web/Dockerfile
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:8000
+      NEXT_PUBLIC_ASSET_BASE_URL: http://localhost:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  looklib-postgres:

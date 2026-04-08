@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "looklib-api"
+version = "0.1.0"
+description = "FastAPI application for LookLib."
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115,<0.116",
+  "uvicorn[standard]>=0.34,<0.35",
+  "httpx>=0.28,<0.29",
+  "looklib-db"
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3,<8.4"
+]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]

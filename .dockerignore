@@ -1,0 +1,11 @@
+.git
+.venv
+node_modules
+apps/web/node_modules
+apps/web/.next
+apps/web/test-results
+packages/**/node_modules
+test-results
+playwright-report
+__pycache__
+*.pyc

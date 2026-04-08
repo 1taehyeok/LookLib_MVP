@@ -1,0 +1,39 @@
+{
+  "name": "looklib",
+  "private": true,
+  "packageManager": "pnpm@9.15.4",
+  "workspaces": [
+    "apps/web",
+    "packages/contracts",
+    "packages/ui",
+    "packages/test-utils"
+  ],
+  "scripts": {
+    "setup": "powershell -ExecutionPolicy Bypass -File ./scripts/setup.ps1",
+    "db:migrate": "powershell -ExecutionPolicy Bypass -File ./scripts/db-migrate.ps1",
+    "catalog:import": "powershell -ExecutionPolicy Bypass -File ./scripts/catalog-import.ps1",
+    "catalog:download-images": "powershell -ExecutionPolicy Bypass -File ./scripts/catalog-download-images.ps1",
+    "db:seed": "powershell -ExecutionPolicy Bypass -File ./scripts/db-seed.ps1",
+    "pos:import-fixture": "powershell -ExecutionPolicy Bypass -File ./scripts/pos-import-fixture.ps1",
+    "db:reset": "powershell -ExecutionPolicy Bypass -File ./scripts/db-reset.ps1",
+    "dev": "powershell -ExecutionPolicy Bypass -File ./scripts/dev.ps1",
+    "test:api": "powershell -ExecutionPolicy Bypass -File ./scripts/test-api.ps1",
+    "test:web": "powershell -ExecutionPolicy Bypass -File ./scripts/test-web.ps1",
+    "test:e2e": "powershell -ExecutionPolicy Bypass -File ./scripts/test-e2e.ps1",
+    "test": "powershell -ExecutionPolicy Bypass -File ./scripts/test.ps1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.54.2",
+    "@testing-library/jest-dom": "^6.8.0",
+    "@testing-library/react": "^16.1.0",
+    "@testing-library/user-event": "^14.5.2",
+    "@types/node": "^22.10.2",
+    "@types/react": "^19.0.2",
+    "@types/react-dom": "^19.0.2",
+    "@vitejs/plugin-react": "^4.4.1",
+    "jsdom": "^25.0.1",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8",
+    "wait-on": "^8.0.1"
+  }
+}
