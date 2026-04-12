@@ -1,12 +1,12 @@
 import Link from "next/link";
 
 const entries = [
-  { href: "/admin", label: "Dashboard" },
-  { href: "/admin/items", label: "Items" },
-  { href: "/admin/outfits", label: "Outfit Builder" },
-  { href: "/admin/exposure", label: "Exposure" },
-  { href: "/admin/inventory", label: "Inventory" },
-  { href: "/admin/insights", label: "Insights" },
+  { href: "/admin", label: "관리자 홈" },
+  { href: "/admin/items", label: "상품 관리" },
+  { href: "/admin/outfits", label: "코디 이미지 생성" },
+  { href: "/admin/exposure", label: "노출 관리" },
+  { href: "/admin/inventory", label: "재고 알림" },
+  { href: "/admin/insights", label: "인사이트" },
 ];
 
 export function AdminNav() {

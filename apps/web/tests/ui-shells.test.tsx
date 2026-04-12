@@ -4,14 +4,14 @@ import { AdminShell } from "../components/admin-shell";
 import { TabletShell } from "../components/tablet-shell";
 
 describe("shared shells", () => {
-  it("renders admin navigation links", () => {
+  it("renders Korean admin navigation links", () => {
     render(
-      <AdminShell onLogout={() => undefined}>
+      <AdminShell title="관리자 홈" onLogout={() => undefined}>
         <div>content</div>
       </AdminShell>,
     );
-    expect(screen.getByText("Dashboard")).toBeInTheDocument();
-    expect(screen.getByText("Outfit Builder")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "관리자 홈" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "코디 이미지 생성" })).toBeInTheDocument();
   });
 
   it("renders tablet shell brand header", () => {

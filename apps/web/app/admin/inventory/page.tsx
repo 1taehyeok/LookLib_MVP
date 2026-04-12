@@ -30,7 +30,7 @@ function InventoryContent() {
           {alerts.map((item) => (
             <div key={item.id} className="row-between">
               <span>{item.sourceItemId} ({item.displayZone ?? "Unassigned"} / {item.displayRack ?? "Rack TBD"})</span>
-              <StatusBadge label={item.availabilityStatus} tone={item.availabilityStatus === "out" ? "danger" : "warning"} />
+              <StatusBadge label={item.availabilityStatus ?? "low"} tone={item.availabilityStatus === "out" ? "danger" : "warning"} />
             </div>
           ))}
           {alerts.length === 0 ? <p className="page-subtitle">현재 재고 알림이 없습니다.</p> : null}

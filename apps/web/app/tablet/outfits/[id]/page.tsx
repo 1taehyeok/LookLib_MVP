@@ -16,6 +16,7 @@ export default function TabletOutfitDetailPage() {
     id: string;
     title: string;
     heroImageUrl: string | null;
+    selectedResultImageUrl: string | null;
     summaryTags: string[];
     items: Array<{ role: "top" | "bottom" | "outer"; id: string; sourceItemId: string; subCategory: string; localImageUrl: string | null }>;
   } | null>(null);
@@ -27,6 +28,7 @@ export default function TabletOutfitDetailPage() {
         id: payload.id,
         title: payload.title,
         heroImageUrl: payload.heroImageUrl,
+        selectedResultImageUrl: payload.selectedResultImageUrl,
         summaryTags: payload.summaryTags,
         items: payload.items.map(({ role, item }) => ({
           role,
@@ -57,7 +59,12 @@ export default function TabletOutfitDetailPage() {
   return (
     <div className="tablet-shell stack">
       <LogoHeader src="/looklib-logo.png" title={outfit.title} rightSlot={<Link href="/tablet">피드로 돌아가기</Link>} />
-      <img className="hero-image" alt={outfit.title} src={assetUrl(outfit.heroImageUrl)} data-testid="outfit-detail-image" />
+      <img
+        className="hero-image"
+        alt={outfit.title}
+        src={assetUrl(outfit.selectedResultImageUrl ?? outfit.heroImageUrl)}
+        data-testid="outfit-detail-image"
+      />
       <div>{outfit.summaryTags.map((tag) => <TagChip key={tag} label={tag} />)}</div>
       <Card title="구성 아이템" eyebrow="top / bottom / outer">
         <div className="stack">

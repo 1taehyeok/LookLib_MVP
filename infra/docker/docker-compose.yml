@@ -38,6 +38,23 @@ services:
       NEXT_PUBLIC_ASSET_BASE_URL: http://localhost:8000
     ports:
       - "3000:3000"
+    volumes:
+      - ../../apps/web/app:/workspace/apps/web/app
+      - ../../apps/web/components:/workspace/apps/web/components
+      - ../../apps/web/lib:/workspace/apps/web/lib
+      - ../../apps/web/public:/workspace/apps/web/public
+      - ../../apps/web/src:/workspace/apps/web/src
+      - ../../apps/web/tests:/workspace/apps/web/tests
+      - ../../apps/web/next-env.d.ts:/workspace/apps/web/next-env.d.ts
+      - ../../apps/web/next.config.mjs:/workspace/apps/web/next.config.mjs
+      - ../../apps/web/next.config.ts:/workspace/apps/web/next.config.ts
+      - ../../apps/web/playwright.config.ts:/workspace/apps/web/playwright.config.ts
+      - ../../apps/web/tsconfig.json:/workspace/apps/web/tsconfig.json
+      - ../../apps/web/vitest.config.ts:/workspace/apps/web/vitest.config.ts
+      - ../../apps/web/vitest.setup.ts:/workspace/apps/web/vitest.setup.ts
+      - ../../packages/ui/src:/workspace/packages/ui/src
+      - ../../packages/contracts/src:/workspace/packages/contracts/src
+      - ../../packages/test-utils/src:/workspace/packages/test-utils/src
     depends_on:
       - api
 

@@ -62,7 +62,10 @@ function ItemsContent() {
             <div className="stack">
               <img className="hero-image" src={assetUrl(selected.localImageUrl)} alt={selected.sourceItemId} />
               <div>{selected.sourceItemId}</div>
-              <StatusBadge label={selected.availabilityStatus} tone={selected.availabilityStatus === "out" ? "danger" : selected.availabilityStatus === "low" ? "warning" : "success"} />
+              <StatusBadge
+                label={selected.availabilityStatus ?? "available"}
+                tone={selected.availabilityStatus === "out" ? "danger" : selected.availabilityStatus === "low" ? "warning" : "success"}
+              />
               <div className="inline-actions">
                 <PrimaryButton onClick={async () => { await api.updateItemStatus(selected.id, { availabilityStatus: "available", note: "admin-ui" }); await refresh(); }}>정상</PrimaryButton>
                 <SecondaryButton onClick={async () => { await api.updateItemStatus(selected.id, { availabilityStatus: "low", note: "admin-ui" }); await refresh(); }}>부족</SecondaryButton>

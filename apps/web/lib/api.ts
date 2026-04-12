@@ -1,12 +1,33 @@
 import type {
+  AdminBuilderItemQuery,
+  ComposePreviewRequest,
+  ComposePreviewResponse,
+  GenerateResultsRequest,
+  GenerateResultsResponse,
   InsightsSummaryDto,
   ItemDto,
   OutfitDetailDto,
+  OutfitGeneratedResultDto,
+  OutfitModelSettings,
   OutfitListItemDto,
+  RecommendationResponse,
   TagDto,
 } from "@looklib/contracts";
 
-export type { InsightsSummaryDto, ItemDto, OutfitDetailDto, OutfitListItemDto };
+export type {
+  AdminBuilderItemQuery,
+  ComposePreviewRequest,
+  ComposePreviewResponse,
+  GenerateResultsRequest,
+  GenerateResultsResponse,
+  InsightsSummaryDto,
+  ItemDto,
+  OutfitDetailDto,
+  OutfitGeneratedResultDto,
+  OutfitModelSettings,
+  OutfitListItemDto,
+  RecommendationResponse,
+};
 
 export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://127.0.0.1:8000";
 export const ASSET_BASE_URL = process.env.NEXT_PUBLIC_ASSET_BASE_URL ?? API_BASE_URL;
@@ -67,6 +88,21 @@ export async function apiFetch<T>(path: string, init?: RequestInit, admin = fals
   return request<T>(path, init, admin);
 }
 
+function buildAdminItemsQuery(params?: AdminBuilderItemQuery) {
+  const query = new URLSearchParams();
+  if (!params) return "";
+  if (params.role) query.set("role", params.role);
+  if (params.category) query.set("category", params.category);
+  if (params.q) query.set("q", params.q);
+  for (const value of params.gender ?? []) query.append("gender", value);
+  for (const value of params.mood ?? []) query.append("mood", value);
+  for (const value of params.tpo ?? []) query.append("tpo", value);
+  for (const value of params.colorTone ?? []) query.append("colorTone", value);
+  for (const value of params.excludeItemIds ?? []) query.append("excludeItemIds", value);
+  if (params.limit) query.set("limit", String(params.limit));
+  return query.toString();
+}
+
 export const api = {
   login(username: string, password: string) {
     return request<{ token: string }>("/admin/session/login", {
@@ -77,9 +113,24 @@ export const api = {
   insights() {
     return request<InsightsSummaryDto>("/admin/insights/summary", undefined, true);
   },
-  async adminItems() {
-    const payload = await request<{ items: ItemDto[] }>("/admin/items", undefined, true);
+  async adminItems(params?: AdminBuilderItemQuery) {
+    const query = buildAdminItemsQuery(params);
+    const payload = await request<{ items: ItemDto[] }>(`/admin/items${query ? `?${query}` : ""}`, undefined, true);
     return payload.items;
+  },
+  updateItem(itemId: string, payload: {
+    operatingName?: string | null;
+    displayZone?: string | null;
+    displayRack?: string | null;
+    displayNote?: string | null;
+    stockCount?: number | null;
+    manualMetadata?: Record<string, unknown> | null;
+    isActive?: boolean;
+  }) {
+    return request<ItemDto>(`/admin/items/${itemId}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }, true);
   },
   updateItemLocation(itemId: string, payload: { displayZone: string; displayRack: string; displayNote?: string | null }) {
     return request<ItemDto>(`/admin/items/${itemId}/location`, {
@@ -87,7 +138,7 @@ export const api = {
       body: JSON.stringify(payload),
     }, true);
   },
-  updateItemStatus(itemId: string, payload: { availabilityStatus: "available" | "low" | "out"; note?: string | null }) {
+  updateItemStatus(itemId: string, payload: { availabilityStatus?: "available" | "low" | "out"; stockCount?: number | null; note?: string | null }) {
     return request<ItemDto>(`/admin/items/${itemId}/status`, {
       method: "PATCH",
       body: JSON.stringify(payload),
@@ -102,6 +153,9 @@ export const api = {
     topItemId: string;
     bottomItemId: string;
     outerItemId?: string;
+    heroImagePath?: string | null;
+    summaryTags?: string[];
+    status?: "draft" | "published" | "archived";
     priorityRank?: number;
     metadata?: Record<string, unknown>;
   }) {
@@ -110,8 +164,54 @@ export const api = {
       body: JSON.stringify(payload),
     }, true);
   },
+  patchOutfit(outfitId: string, payload: {
+    title: string;
+    topItemId: string;
+    bottomItemId: string;
+    outerItemId?: string;
+    heroImagePath?: string | null;
+    summaryTags?: string[];
+    status?: "draft" | "published" | "archived";
+    priorityRank?: number;
+    metadata?: Record<string, unknown>;
+  }) {
+    return request<OutfitDetailDto>(`/admin/outfits/${outfitId}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }, true);
+  },
   publishOutfit(outfitId: string) {
     return request<OutfitDetailDto>(`/admin/outfits/${outfitId}/publish`, { method: "POST" }, true);
+  },
+  composePreview(payload: ComposePreviewRequest) {
+    return request<ComposePreviewResponse>("/admin/outfits/compose-preview", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }, true);
+  },
+  generateOutfitResults(payload: GenerateResultsRequest) {
+    return request<GenerateResultsResponse>("/admin/outfits/generate-results", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }, true);
+  },
+  recommendationCandidates(payload: {
+    topItemId?: string;
+    bottomItemId?: string;
+    outerItemId?: string;
+    targetRole?: "bottom" | "outer";
+    q?: string;
+    gender?: Array<"male" | "female" | "unisex">;
+    mood?: string[];
+    tpo?: string[];
+    colorTone?: string[];
+    excludeItemIds?: string[];
+    limit?: number;
+  }) {
+    return request<RecommendationResponse>("/admin/outfits/recommendation-candidates", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }, true);
   },
   async reorderOutfits(orderedIds: string[]) {
     const payload = await request<{ outfits: OutfitListItemDto[] }>("/admin/outfits/reorder", {

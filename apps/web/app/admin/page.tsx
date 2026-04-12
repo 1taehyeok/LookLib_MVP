@@ -25,7 +25,7 @@ function DashboardContent() {
 
   return (
     <AdminShell
-      title="Dashboard"
+      title="관리자 홈"
       subtitle="코디 운영 현황, 재고 상태, 위치 조회 기반 파일럿 KPI를 한 화면에서 확인합니다."
     >
       <div className="metric-grid">

@@ -12,6 +12,10 @@ from .enums import Gender, ItemCategory, TagKind
 
 
 TAG_SPLIT_RE = re.compile(r"\s*;\s*")
+SUB_CATEGORY_LABELS = {
+    "tshirt": "T-Shirt",
+    "cotton_pants": "Cotton Pants",
+}
 
 
 @dataclass
@@ -19,6 +23,7 @@ class ParsedCatalogRow:
     source_item_id: str
     category: ItemCategory
     sub_category: str
+    operating_name: str
     gender: Gender
     fit: str
     color_tone: str
@@ -26,6 +31,7 @@ class ParsedCatalogRow:
     temperature_min_c: int
     temperature_max_c: int
     season_bucket: str
+    stock_count: int
     mood_tags: list[tuple[str, str]]
     tpo_tags: list[tuple[str, str]]
     source_row_hash: str
@@ -63,6 +69,31 @@ def derive_season_bucket(lower: int, upper: int) -> str:
     return "spring_fall"
 
 
+def display_label(raw: str) -> str:
+    normalized = raw.strip().lower()
+    if not normalized:
+        return ""
+    if normalized in SUB_CATEGORY_LABELS:
+        return SUB_CATEGORY_LABELS[normalized]
+    return normalized.replace("_", " ").replace("-", " ").title()
+
+
+def derive_item_operating_name(*, sub_category: str, gender: Gender | str, fit: str, color_tone: str) -> str:
+    gender_value = gender.value if isinstance(gender, Gender) else str(gender)
+    parts = [
+        display_label(gender_value),
+        display_label(fit),
+        display_label(color_tone),
+        display_label(sub_category),
+    ]
+    return " ".join(part for part in parts if part)
+
+
+def derive_stock_count(source_item_id: str) -> int:
+    digest = hashlib.sha256(source_item_id.strip().encode("utf-8")).digest()
+    return digest[0] % 12 + 1
+
+
 def row_hash(row: dict[str, str]) -> str:
     digest = hashlib.sha256()
     for key in sorted(row):
@@ -73,19 +104,50 @@ def row_hash(row: dict[str, str]) -> str:
     return digest.hexdigest()
 
 
+def humanize_token(raw: str) -> str:
+    return raw.replace("_", " ").replace("-", " ").strip().title()
+
+
+def generate_operating_name(
+    *,
+    gender: Gender,
+    sub_category: str,
+    color_tone: str,
+    fit: str,
+) -> str:
+    parts = [humanize_token(sub_category), humanize_token(color_tone)]
+    fit_label = humanize_token(fit)
+    if fit_label and fit_label.lower() not in {part.lower() for part in parts}:
+        parts.append(fit_label)
+    gender_label = humanize_token(gender.value)
+    return " / ".join([gender_label, *parts])
+
+
 def parse_row(row: dict[str, str]) -> ParsedCatalogRow:
     lower, upper = parse_temperature_range(row["temperature_range"])
+    source_item_id = row["item_id"].strip()
+    sub_category = row["sub_category"].strip().lower()
+    gender = Gender(row["gender"].strip().lower())
+    fit = row["fit"].strip().lower()
+    color_tone = row["color_tone"].strip().lower()
     return ParsedCatalogRow(
-        source_item_id=row["item_id"].strip(),
+        source_item_id=source_item_id,
         category=ItemCategory(row["category"].strip().lower()),
-        sub_category=row["sub_category"].strip().lower(),
-        gender=Gender(row["gender"].strip().lower()),
-        fit=row["fit"].strip().lower(),
-        color_tone=row["color_tone"].strip().lower(),
+        sub_category=sub_category,
+        operating_name=derive_item_operating_name(
+            sub_category=sub_category,
+            gender=gender,
+            fit=fit,
+            color_tone=color_tone,
+        ),
+        gender=gender,
+        fit=fit,
+        color_tone=color_tone,
         source_image_url=row["url"].strip(),
         temperature_min_c=lower,
         temperature_max_c=upper,
         season_bucket=derive_season_bucket(lower, upper),
+        stock_count=derive_stock_count(source_item_id),
         mood_tags=normalize_tags(row["mood"]),
         tpo_tags=normalize_tags(row["TPO"]),
         source_row_hash=row_hash(row),

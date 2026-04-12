@@ -13,7 +13,9 @@ type Tag = { id: string; slug: string; label: string };
 export default function TabletPage() {
   const sessionId = useTabletSession();
   const [moods, setMoods] = useState<Tag[]>([]);
-  const [outfits, setOutfits] = useState<Array<{ id: string; title: string; heroImageUrl: string | null; summaryTags: string[] }>>([]);
+  const [outfits, setOutfits] = useState<
+    Array<{ id: string; title: string; heroImageUrl: string | null; selectedResultImageUrl: string | null; summaryTags: string[] }>
+  >([]);
   const [selectedMood, setSelectedMood] = useState<string | null>(null);
 
   useEffect(() => {
@@ -56,7 +58,7 @@ export default function TabletPage() {
         <div className="tablet-feed">
           {outfits.map((outfit) => (
             <article key={outfit.id} className="tablet-card">
-              <img alt={outfit.title} src={assetUrl(outfit.heroImageUrl)} />
+              <img alt={outfit.title} src={assetUrl(outfit.selectedResultImageUrl ?? outfit.heroImageUrl)} />
               <h3>{outfit.title}</h3>
               <div>
                 {outfit.summaryTags.map((tag) => <TagChip key={tag} label={tag} />)}

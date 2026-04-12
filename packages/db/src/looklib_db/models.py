@@ -80,6 +80,7 @@ class Item(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=make_id)
     store_id: Mapped[str] = mapped_column(ForeignKey("stores.id"), nullable=False, index=True)
     source_item_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    operating_name: Mapped[str] = mapped_column(String(255), nullable=False)
     category: Mapped[ItemCategory] = mapped_column(enum_column(ItemCategory, "itemcategory"), nullable=False)
     sub_category: Mapped[str] = mapped_column(String(128), nullable=False)
     gender: Mapped[Gender] = mapped_column(enum_column(Gender, "gender"), nullable=False)
@@ -167,6 +168,7 @@ class StoreItemStatus(Base):
     availability_status: Mapped[AvailabilityStatus] = mapped_column(
         enum_column(AvailabilityStatus, "availabilitystatus"), nullable=False, default=AvailabilityStatus.AVAILABLE
     )
+    stock_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     note: Mapped[str | None] = mapped_column(Text, nullable=True)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
 
